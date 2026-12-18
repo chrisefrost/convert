@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chris's Converters</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:          #eef6ff;
+            --surface:     #ffffff;
+            --accent:      #1d4ed8;
+            --accent-dim:  rgba(29, 78, 216, 0.12);
+            --text:        #0f1d3a;
+            --text-muted:  #4a6295;
+            --border:      #d9e6ff;
+            --result-bg:   #f7fbff;
+            --shadow:      0 18px 50px rgba(20, 50, 110, 0.10);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background:
+                radial-gradient(70vw 50vh at 0% 0%, rgba(14,165,233,0.20), transparent 50%),
+                radial-gradient(70vw 50vh at 100% 100%, rgba(37,99,235,0.18), transparent 50%),
+                linear-gradient(135deg, #eef6ff 0%, #f5f9ff 55%, #eef7ff 100%);
+            color: var(--text);
+            margin: 0;
+            padding: 72px 1rem 1.3rem;
+            min-height: 100vh;
+        }
+
+        .top-nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:8px 12px;background:rgba(255,255,255,.55);backdrop-filter:blur(10px);border-bottom:1px solid rgba(15,29,58,.10)}
+        .nav-tile{display:inline-flex;align-items:center;gap:5px;color:#1a3545;text-decoration:none;font-size:0.9rem;font-weight:400;white-space:nowrap;padding:6px 12px;border-radius:999px;border:1px solid #d9e6ff;background:rgba(255,255,255,0.92);transition:color 0.2s,border-color 0.2s,transform 0.2s,box-shadow 0.2s}
+        .nav-tile:hover{color:#1d4ed8;border-color:#1d4ed8;transform:translateY(-1px);box-shadow:0 8px 20px rgba(37,99,235,0.12)}
+        .nav-tile.current{color:#1d4ed8;border-color:#1d4ed8;background:rgba(255,255,255,0.96)}
+
+        .shell { max-width: 1180px; margin: 0 auto; }
+        .app-container {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            align-items: stretch;
+            min-height: calc(100vh - 130px);
+        }
+
+        .tabs-header {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            background: rgba(255,255,255,.87);
+            border: 1px solid rgba(15,29,58,.12);
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            padding: 1.35rem 0;
+            overflow: hidden;
+            position: relative;
+        }
+        .tabs-header::after {
+            content: "";
+            position: absolute;
+            right: -72px;
+            top: -64px;
+            width: 230px;
+            height: 230px;
+            border-radius: 50%;
+            background: linear-gradient(140deg, rgba(29,78,216,0.14), rgba(14,165,233,0.14));
+            pointer-events: none;
+        }
+        .tabs-hero {
+            position: relative;
+            z-index: 1;
+            padding: 0 20px 12px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 8px;
+        }
+        .tabs-hero h1 {
+            font-size: clamp(2rem, 6vw, 5.1rem);
+            line-height: 0.9;
+            letter-spacing: -0.035em;
+            margin: 0 0 10px;
+            max-width: 11ch;
+            color: var(--text);
+        }
+        .tabs-hero p {
+            margin: 0 0 1rem;
+            font-size: 1rem;
+            line-height: 1.55;
+            color: var(--text-muted);
+            max-width: 44ch;
+        }
+        .tabs-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+        .tabs-header {
+            max-height: none;
+            overflow: hidden;
+            height: 100%;
+        }
+        .tab-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 0 14px 10px;
+        }
+        .tab-btn {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.92);
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif; font-weight: 400;
+            color: var(--text-muted); font-size: 0.9rem;
+            transition: color 0.2s, background 0.2s, border-color 0.2s, transform 0.2s;
+            white-space: nowrap; display: flex; align-items: center;
+            gap: 8px; text-align: left;
+        }
+        .tab-btn:hover { color: var(--text); background: var(--accent-dim); border-color: #bdd4ff; transform: translateY(-1px); }
+        .tab-btn.active { color: var(--accent); font-weight: 600; border-color: var(--accent); background: var(--surface); }
+
+        /* Tab content */
+        .tab-content {
+            display: none;
+            grid-column: 2;
+            padding: 1.35rem;
+            min-width: 0;
+            background: rgba(255,255,255,.84);
+            border: 1px solid rgba(15,29,58,.12);
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+        }
+        .tab-content.active { display: block; }
+        .tab-title { font-size: 1.4rem; font-weight: 700; color: var(--text); margin: 0 0 8px; }
+        .tab-desc { font-size: 0.9rem; color: var(--text-muted); margin: 0 0 24px; font-weight: 400; line-height: 1.6; }
+
+        /* Inputs */
+        .input-group { margin-bottom: 24px; }
+        label {
+            display: block; margin-bottom: 8px; font-weight: 600;
+            font-size: 0.8rem; color: var(--text-muted);
+            text-transform: uppercase; letter-spacing: 0.05em;
+        }
+        input[type="number"], input[type="text"], textarea, select {
+            width: 100%; padding: 12px 16px;
+            border: 1.5px solid var(--border); border-radius: 10px;
+            font-family: 'Outfit', sans-serif; font-size: 1rem;
+            color: var(--text); background: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none; appearance: none;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim);
+        }
+        textarea { resize: vertical; min-height: 100px; font-family: 'Consolas', monospace; font-size: 0.95rem; }
+        input[type="range"] { width: 100%; accent-color: var(--accent); padding: 0; border: none; box-shadow: none; background: transparent; }
+        input[type="range"]:focus { box-shadow: none; }
+
+        /* Colour picker */
+        .colour-picker-row { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+        input[type="color"] {
+            width: 76px; height: 76px; border-radius: 12px;
+            border: 1.5px solid var(--border); padding: 4px;
+            cursor: pointer; background: var(--bg); flex-shrink: 0;
+            appearance: none; -webkit-appearance: none;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: none; border-radius: 8px; }
+
+        /* Flex input row */
+        .input-row { display: flex; gap: 12px; }
+        .input-row input { flex: 1; }
+        .input-row select { width: auto; flex: 0; min-width: 180px; cursor: pointer; }
+
+        /* Results */
+        .results-grid { display: grid; gap: 16px; }
+        .two-col { grid-template-columns: 1fr 1fr; }
+        .result-item { background: var(--result-bg); border: 1.5px solid var(--border); border-radius: 10px; padding: 16px; }
+        .result-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 6px; }
+        .result-value { font-family: 'Consolas', monospace; font-size: 1.1rem; color: var(--accent); word-break: break-all; min-height: 26px; }
+        .result-value.empty { color: var(--text-muted); font-style: italic; font-family: 'Outfit', sans-serif; font-size: 0.9rem; opacity: 0.7; }
+        .result-value.plain { font-family: 'Outfit', sans-serif; font-size: 0.95rem; color: var(--text); }
+
+        /* Copy button */
+        .result-label-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+        .result-label-row .result-label { margin-bottom:0; }
+        .copy-btn { background:var(--surface); border:1.5px solid var(--border); border-radius:6px; padding:4px 10px; cursor:pointer; color:var(--text); transition:all 0.2s; display:flex; align-items:center; gap:6px; font-size:0.75rem; font-family:'Inter', sans-serif; font-weight: 600; }
+        .copy-btn:hover:not(:disabled) { color:var(--bg); background:var(--accent); border-color:var(--accent); }
+        .copy-btn:disabled { opacity:0.4; cursor:default; }
+
+        /* Caesar slider */
+        .slider-row { display: flex; align-items: center; gap: 16px; }
+        .slider-row input[type="range"] { flex: 1; }
+        .shift-badge { font-weight: 700; font-size: 1.2rem; color: var(--accent); min-width: 2.5ch; text-align: center; background: var(--result-bg); border: 1.5px solid var(--border); border-radius: 8px; padding: 4px 12px; }
+
+        /* pH bar */
+        .ph-bar-wrap { position: relative; margin: 12px 0 8px; }
+        .ph-bar {
+            height: 28px; border-radius: 14px;
+            background: linear-gradient(to right, #e63946 0%, #e63946 8%, #f4a261 20%, #e9c46a 30%, #a8dadc 50%, #457b9d 70%, #1d3557 100%);
+        }
+        .ph-needle { position: absolute; top: -6px; width: 4px; height: 40px; background: var(--text); border-radius: 2px; transform: translateX(-50%); transition: left 0.1s; left: 50%; box-shadow: 0 0 4px rgba(0,0,0,0.5); }
+        .ph-labels { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-top: 8px; margin-bottom: 8px; font-weight: 600; }
+        .ph-table-wrap { max-height: 220px; overflow-y: auto; border: 1.5px solid var(--border); border-radius: 10px; margin-top: 20px; background: var(--bg); }
+        .ph-tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .ph-tbl th { padding: 10px 12px; text-align: left; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; border-bottom: 1.5px solid var(--border); position: sticky; top: 0; background: var(--surface); }
+        .ph-tbl td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--text); }
+        .ph-tbl tr.ph-hl td { background: var(--accent-dim); color: var(--accent); font-weight: 600; }
+
+        /* Times table grid */
+        .times-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .times-cell { padding: 12px 8px; background: var(--result-bg); border: 1.5px solid var(--border); border-radius: 8px; text-align: center; font-family: 'Consolas', monospace; font-size: 1rem; color: var(--text); }
+        .times-cell.hl { background: var(--accent-dim); color: var(--accent); font-weight: 700; border-color: var(--accent); }
+
+        /* Time zone canvas map */
+        .tz-canvas-wrap { position: relative; cursor: crosshair; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--border); user-select: none; touch-action: none; background: var(--bg); }
+        #tzMapCanvas { display: block; width: 100%; height: auto; }
+        .tz-offset-badge { text-align: center; margin: 12px 0 20px; font-size: 1.2rem; font-weight: 700; color: var(--accent); letter-spacing: 0.02em; }
+        .world-clock { border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; margin-top: 8px; background: var(--bg); }
+        .wc-row { display: grid; grid-template-columns: 1fr auto auto; border-bottom: 1px solid var(--border); }
+        .wc-row:last-child { border-bottom: none; }
+        .wc-row.wc-head { background: var(--surface); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+        .wc-cell { padding: 10px 14px; font-size: 0.9rem; color: var(--text); }
+        .wc-cell.wc-time { font-family: 'Consolas', monospace; color: var(--accent); }
+        .wc-row.wc-uk { background: var(--accent-dim); }
+        .wc-row.wc-uk .wc-cell { font-weight: 600; color: var(--accent); }
+
+        /* Ohm's Law */
+        .ohm-box {
+            display: grid; grid-template-columns: 1fr 1fr;
+            border: 2px solid var(--accent); border-radius: 12px;
+            overflow: hidden; max-width: 240px; margin: 0 auto 24px;
+        }
+        .ohm-top { grid-column: 1/-1; padding: 16px; background: var(--accent-dim); text-align: center; font-size: 1.6rem; font-weight: 700; color: var(--accent); border-bottom: 2px solid var(--accent); }
+        .ohm-bot { padding: 14px; text-align: center; font-size: 1.3rem; font-weight: 700; color: var(--text); background: var(--result-bg); }
+        .ohm-bot:first-of-type { border-right: 2px solid var(--accent); }
+        .ohm-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+        .ohm-field label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+        .ohm-field input { text-align: center; }
+        .plain-box { background: var(--bg); border: 1.5px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 24px; font-size: 0.9rem; line-height: 1.6; color: var(--text); }
+        .plain-box strong { color: var(--accent); }
+
+        /* Enigma machine */
+        .enigma-rotor-display { font-family: 'Consolas', monospace; background: var(--result-bg); border: 1.5px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 20px; overflow: hidden; }
+        .enigma-row { display: flex; width: 100%; }
+        .enigma-cell { flex: 1; min-width: 0; text-align: center; line-height: 1.6; font-size: 0.85rem; color: var(--text); padding: 0 1px; }
+        .enigma-cell.hl { color: var(--bg); font-weight: 700; background: var(--accent); border-radius: 3px; }
+        .enigma-table-wrap { max-height: 260px; overflow-y: auto; border: 1.5px solid var(--border); border-radius: 10px; margin-top: 20px; background: var(--bg); }
+        .enigma-tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .enigma-tbl th { padding: 10px 12px; text-align: center; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; border-bottom: 1.5px solid var(--border); position: sticky; top: 0; background: var(--surface); }
+        .enigma-tbl td { padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: center; font-family: 'Consolas', monospace; color: var(--text); }
+        .enigma-tbl tr:last-child td { border-bottom: none; }
+        .enigma-tbl .out-col { color: var(--accent); font-weight: 700; }
+
+        /* Enigma multi-rotor config */
+        .enigma-config-top { display:flex; align-items:flex-end; gap:16px; margin-bottom:16px; flex-wrap:wrap; }
+        .enigma-config-top .input-group { flex:1; min-width:140px; margin:0; }
+        .enigma-reset-btn { padding:12px 20px; background:var(--surface); color:var(--text); border:1.5px solid var(--border); border-radius:10px; font-family:'Inter', sans-serif; font-size:0.9rem; font-weight:600; cursor:pointer; transition:all 0.2s; white-space:nowrap; flex-shrink:0; }
+        .enigma-reset-btn:hover { background:var(--accent); color:var(--bg); border-color:var(--accent); }
+        .enigma-rotor-slot { display:grid; grid-template-columns:56px 1fr 1fr 1fr; gap:10px; align-items:end; background:var(--result-bg); border:1.5px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:12px; }
+        .enigma-slot-label { font-size:0.75rem; font-weight:700; color:var(--accent); text-transform:uppercase; padding-bottom:8px; }
+        .enigma-slot-sub { font-size:0.7rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px; }
+        .enigma-rotor-slot select { padding:8px 10px; font-size:0.9rem; }
+
+        @media (max-width: 680px) {
+            .app-container { grid-template-columns: 1fr; min-height: auto; }
+            .tabs-header { max-height: none; border-radius: 22px; }
+            .tab-grid { grid-template-columns: 1fr; }
+            .tab-content { border-radius: 22px; }
+            .tab-content { grid-column: 1; }
+        }
+        @media (max-width: 520px) {
+            body { padding-top: 90px; }
+            .tab-content { padding: 24px 20px 32px; }
+            .two-col { grid-template-columns: 1fr; }
+            .input-row { flex-direction: column; }
+            .input-row select { min-width: 100%; width: 100%; }
+            .ohm-inputs { grid-template-columns: 1fr; }
+            .enigma-rotor-slot { grid-template-columns: 1fr 1fr 1fr; }
+            .enigma-slot-label { display:none; }
+            .enigma-cell { font-size: 0.55rem; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+<nav class="top-nav">
+    <a href="https://chrisefrost.cloud/" class="nav-tile">Home</a>
+    <a href="../counters/rnli.html" class="nav-tile">RNLI</a>
+    <a href="../counters/mens-mental-health-crisis.html" class="nav-tile">Mental Health</a>
+    <a href="../counters/food.html" class="nav-tile">UK Food Disparity</a>
+    <a href="../counters/red-dot-white-dot.html" class="nav-tile">Life in Months</a>
+    <a href="convert.html" class="nav-tile current">Converters</a>
+    <a href="mental-health-mind-map.html" class="nav-tile">Mind Map</a>
+    <a href="head-injury.html" class="nav-tile">HIA Assessment</a>
+</nav>
+
+<main class="shell">
+<div class="app-container">
+
+    <div class="tabs-header">
+        <div class="tabs-hero">
+            <h1>Chris Convertors</h1>
+            <p>Numbers, codes, science and a bunch of other things that my boys may find helpful.</p>
+            <div class="tabs-title">Select Converter</div>
+        </div>
+        <div class="tab-grid">
+        <button class="tab-btn active" onclick="openTab(event,'numberTab')">🔢 Binary Numbers</button>
+        <button class="tab-btn" onclick="openTab(event,'textTab')">📟 Binary Text</button>
+		<button class="tab-btn" onclick="openTab(event,'cipherTab')">🔐 Cipher</button>
+		<button class="tab-btn" onclick="openTab(event,'colourTab')">🎨 Colour</button>
+		<button class="tab-btn" onclick="openTab(event,'enigmaTab')">⌨️ Enigma</button>
+		<button class="tab-btn" onclick="openTab(event,'fracTab')">➗ Fractions</button>
+		<button class="tab-btn" onclick="openTab(event,'memoryTab')">💾 Memory</button>
+		<button class="tab-btn" onclick="openTab(event,'morseTab')">🔴 Morse</button>
+		<button class="tab-btn" onclick="openTab(event,'ohmTab')">⚡ Ohm's Law</button>
+		<button class="tab-btn" onclick="openTab(event,'phTab')">🔬 pH Scale</button>
+		<button class="tab-btn" onclick="openTab(event,'romanTab')">🏛️ Roman Numerals</button>
+        <button class="tab-btn" onclick="openTab(event,'tempTab')">🌡️ Temperature</button>
+        <button class="tab-btn" onclick="openTab(event,'timezoneTab')">🌍 Time Zones</button>
+		<button class="tab-btn" onclick="openTab(event,'timesTab')">✖️ Times Tables</button>
+		<button class="tab-btn" onclick="openTab(event,'unitsTab')">📏 Units</button>
+            </div>
+    </div>
+
+    <div id="numberTab" class="tab-content active">
+        <p class="tab-title">Number Converter</p>
+        <p class="tab-desc">Computers store everything in binary (base 2). Convert any whole number to see how it looks in different bases.</p>
+        <div class="input-group">
+            <label>Decimal number</label>
+            <input type="number" id="numInput" placeholder="e.g. 42" min="0" oninput="convertNumber()">
+        </div>
+        <div class="results-grid two-col">
+            <div class="result-item"><div class="result-label">Binary (base 2)</div><div id="numBinaryResult" class="result-value empty">enter a number</div></div>
+            <div class="result-item"><div class="result-label">Hexadecimal (base 16)</div><div id="numHexResult" class="result-value empty">enter a number</div></div>
+            <div class="result-item"><div class="result-label">Octal (base 8)</div><div id="numOctalResult" class="result-value empty">enter a number</div></div>
+            <div class="result-item"><div class="result-label">Bits needed</div><div id="numBitsResult" class="result-value empty">enter a number</div></div>
+        </div>
+    </div>
+
+    <div id="textTab" class="tab-content">
+        <p class="tab-title">Text to Binary</p>
+        <p class="tab-desc">Every character has an ASCII code. See what your name looks like when a computer stores it in binary!</p>
+        <div class="input-group"><label>Enter text</label><textarea id="textInput" placeholder="Type your name here..." oninput="convertText()"></textarea></div>
+        <div class="results-grid"><div class="result-item"><div class="result-label">Binary output</div><div id="textBinaryResult" class="result-value empty">type something above</div></div></div>
+    </div>
+
+    <div id="morseTab" class="tab-content">
+        <p class="tab-title">Morse Code</p>
+        <p class="tab-desc">Dots (·) and dashes (-) used by ships and telegraphs since the 1800s. Spaces become /</p>
+        <div class="input-group"><label>Enter text</label><textarea id="morseInput" placeholder="Hello world..." oninput="convertMorse()"></textarea></div>
+        <div class="results-grid"><div class="result-item"><div class="result-label">Morse code</div><div id="morseResult" class="result-value empty">type something above</div></div></div>
+    </div>
+
+    <div id="romanTab" class="tab-content">
+        <p class="tab-title">Roman Numerals</p>
+        <p class="tab-desc">Used in film credits, clocks, Super Bowls and history books. I=1, V=5, X=10, L=50, C=100, D=500, M=1000.</p>
+        <div class="input-group"><label>Decimal number (1 to 3999)</label><input type="number" id="romanInput" placeholder="e.g. 2025" min="1" max="3999" oninput="convertRoman()"></div>
+        <div class="results-grid"><div class="result-item"><div class="result-label">Roman numerals</div><div id="romanResult" class="result-value empty">enter a number</div></div></div>
+    </div>
+
+    <div id="cipherTab" class="tab-content">
+        <p class="tab-title">Caesar Cipher</p>
+        <p class="tab-desc">Julius Caesar shifted each letter by 3 to send secret messages to his generals. Drag the slider to choose your own shift!</p>
+        <div class="input-group"><label>Your message</label><textarea id="cipherInput" placeholder="Top secret message..." oninput="convertCipher()"></textarea></div>
+        <div class="input-group">
+            <label>Shift amount</label>
+            <div class="slider-row">
+                <input type="range" id="cipherShift" min="1" max="25" value="3" oninput="document.getElementById('shiftBadge').textContent=this.value; convertCipher()">
+                <span class="shift-badge" id="shiftBadge">3</span>
+            </div>
+        </div>
+        <div class="results-grid">
+            <div class="result-item"><div class="result-label">Forward Encoded (shifted forward)</div><div id="cipherResult" class="result-value empty">type a message above</div></div>
+            <div class="result-item"><div class="result-label">Back Encoded (shifted back)</div><div id="cipherDecoded" class="result-value empty">type a message above</div></div>
+        </div>
+    </div>
+
+    <div id="tempTab" class="tab-content">
+        <p class="tab-title">Temperature Converter</p>
+        <p class="tab-desc">Science uses Celsius and Kelvin; the USA uses Fahrenheit. Absolute zero (0 K) is the coldest anything can ever be.</p>
+        <div class="input-group">
+            <label>Temperature and unit</label>
+            <div class="input-row">
+                <input type="number" id="tempInput" placeholder="e.g. 100" oninput="convertTemp()">
+                <select id="tempUnit" onchange="convertTemp()">
+                    <option value="C">°C - Celsius</option>
+                    <option value="F">°F - Fahrenheit</option>
+                    <option value="K">K - Kelvin</option>
+                </select>
+            </div>
+        </div>
+        <div class="results-grid two-col">
+            <div class="result-item"><div class="result-label">Celsius (°C)</div><div id="tempC" class="result-value empty">-</div></div>
+            <div class="result-item"><div class="result-label">Fahrenheit (°F)</div><div id="tempF" class="result-value empty">-</div></div>
+            <div class="result-item"><div class="result-label">Kelvin (K)</div><div id="tempK" class="result-value empty">-</div></div>
+            <div class="result-item"><div class="result-label">What is that like?</div><div id="tempFact" class="result-value plain empty">-</div></div>
+        </div>
+    </div>
+
+    <div id="unitsTab" class="tab-content">
+        <p class="tab-title">Metric and Imperial</p>
+        <p class="tab-desc">The UK uses both! Science uses metric, road signs are in miles, and people still weigh themselves in stone.</p>
+        <div class="input-group">
+            <label>Value and unit</label>
+            <div class="input-row">
+                <input type="number" id="unitsInput" placeholder="e.g. 100" oninput="convertUnits()">
+                <select id="unitsFrom" onchange="convertUnits()">
+                    <optgroup label="Length">
+                        <option value="mm">millimetres (mm)</option>
+                        <option value="cm">centimetres (cm)</option>
+                        <option value="m">metres (m)</option>
+                        <option value="km">kilometres (km)</option>
+                        <option value="in">inches (in)</option>
+                        <option value="ft">feet (ft)</option>
+                        <option value="mi">miles (mi)</option>
+                    </optgroup>
+                    <optgroup label="Weight / Mass">
+                        <option value="g">grams (g)</option>
+                        <option value="kg">kilograms (kg)</option>
+                        <option value="oz">ounces (oz)</option>
+                        <option value="lb">pounds (lb)</option>
+                        <option value="st">stone (st)</option>
+                    </optgroup>
+                    <optgroup label="Speed">
+                        <option value="kph">km per hour (km/h)</option>
+                        <option value="mph">miles per hour (mph)</option>
+                        <option value="ms">metres per second (m/s)</option>
+                    </optgroup>
+                </select>
+            </div>
+        </div>
+        <div class="results-grid two-col" id="unitsResults">
+            <div class="result-item" style="grid-column:1/-1"><div class="result-label">Conversions</div><div class="result-value plain empty">enter a value above</div></div>
+        </div>
+    </div>
+
+    <div id="colourTab" class="tab-content">
+        <p class="tab-title">Colour Converter</p>
+        <p class="tab-desc">Computers describe colours as three numbers: Red, Green, Blue (0-255). Click the wheel to pick a colour, or type a hex code.</p>
+        <div class="colour-picker-row">
+            <input type="color" id="colourPicker" value="#0ea5e9" oninput="colourPickerChanged()">
+            <div>
+                <div style="font-weight:600; font-size:1.1rem; margin-bottom:4px; color:var(--text)" id="colourName">#0EA5E9</div>
+                <div style="font-size:0.85rem; color:var(--text-muted); font-weight:400">Click to open colour wheel</div>
+            </div>
+        </div>
+        <div class="input-group">
+            <label>Or type a hex code</label>
+            <input type="text" id="hexInput" placeholder="#0EA5E9" maxlength="7" oninput="convertColour()">
+        </div>
+        <div class="results-grid two-col">
+            <div class="result-item"><div class="result-label">Red</div><div id="colR" class="result-value empty">-</div></div>
+            <div class="result-item"><div class="result-label">Green</div><div id="colG" class="result-value empty">-</div></div>
+            <div class="result-item"><div class="result-label">Blue</div><div id="colB" class="result-value empty">-</div></div>
+            <div class="result-item"><div class="result-label">CSS rgb()</div><div id="colRGB" class="result-value empty">-</div></div>
+        </div>
+    </div>
+
+    <div id="fracTab" class="tab-content">
+        <p class="tab-title">Fractions</p>
+        <p class="tab-desc">Every fraction can be written as a decimal or percentage. Enter the top (numerator) and bottom (denominator) numbers.</p>
+        <div class="input-group">
+            <label>Fraction</label>
+            <div style="display:flex; align-items:center; gap:16px;">
+                <input type="number" id="fracNum" placeholder="top" style="text-align:center" oninput="convertFraction()">
+                <span style="font-size:1.6rem; color:var(--text-muted); font-weight:400; flex-shrink:0">÷</span>
+                <input type="number" id="fracDen" placeholder="bottom" style="text-align:center" oninput="convertFraction()">
+            </div>
+        </div>
+        <div class="results-grid two-col">
+            <div class="result-item"><div class="result-label">Decimal</div><div id="fracDecimal" class="result-value empty">-</div></div>
+            <div class="result-item"><div class="result-label">Percentage</div><div id="fracPercent" class="result-value empty">-</div></div>
+            <div class="result-item" style="grid-column:1/-1"><div class="result-label">Simplified fraction</div><div id="fracSimplified" class="result-value empty">-</div></div>
+        </div>
+    </div>
+
+    <div id="phTab" class="tab-content">
+        <p class="tab-title">pH Scale</p>
+        <p class="tab-desc">pH measures how acidic or alkaline a liquid is. 0-6 acidic, 7 neutral, 8-14 alkaline. You will use this in Year 7 science!</p>
+        <div class="input-group">
+            <label>pH value: <span id="phValueLabel" style="color:var(--accent); font-weight:700">7.0</span></label>
+            <input type="range" id="phSlider" min="0" max="14" step="0.1" value="7" oninput="document.getElementById('phValueLabel').textContent=parseFloat(this.value).toFixed(1); convertPH()">
+        </div>
+        <div class="ph-bar-wrap">
+            <div class="ph-bar"></div>
+            <div class="ph-needle" id="phNeedle"></div>
+        </div>
+        <div class="ph-labels"><span>0 - Acid</span><span>7 - Neutral</span><span>14 - Alkali</span></div>
+        <div class="results-grid two-col" style="margin-top:24px">
+            <div class="result-item"><div class="result-label">Type</div><div id="phType" class="result-value plain empty">-</div></div>
+            <div class="result-item"><div class="result-label">Nearest example</div><div id="phExample" class="result-value plain empty">-</div></div>
+        </div>
+        <div class="ph-table-wrap">
+            <table class="ph-tbl"><thead><tr><th>pH</th><th>Type</th><th>Example</th></tr></thead>
+            <tbody id="phTableBody"></tbody></table>
+        </div>
+    </div>
+
+    <div id="timesTab" class="tab-content">
+        <p class="tab-title">Times Tables</p>
+        <p class="tab-desc">Pick a number to see its full times table up to x20. Great for practising before secondary school!</p>
+        <div class="input-group">
+            <label>Choose a number</label>
+            <select id="timesSelect" onchange="convertTimes()">
+                <option value="">- pick a number -</option>
+                <option>2</option><option>3</option><option>4</option><option>5</option>
+                <option>6</option><option>7</option><option>8</option><option>9</option>
+                <option>10</option><option>11</option><option>12</option><option>13</option>
+                <option>14</option><option>15</option><option>16</option><option>17</option>
+                <option>18</option><option>19</option><option>20</option>
+            </select>
+        </div>
+        <div class="times-grid" id="timesGrid"></div>
+    </div>
+
+    <div id="timezoneTab" class="tab-content">
+        <p class="tab-title">Time Zones</p>
+        <p class="tab-desc">Click or drag the red line across the map to pick a longitude. The world is divided into 24 main zones. The UK is UTC+0 in winter and UTC+1 in summer.</p>
+        <div class="tz-canvas-wrap">
+            <canvas id="tzMapCanvas" width="600" height="240"></canvas>
+        </div>
+        <div class="tz-offset-badge" id="tzOffsetBadge">UTC+0 - drag the red line!</div>
+        <div class="results-grid two-col" style="margin-bottom:24px">
+            <div class="result-item"><div class="result-label">Time at selected zone</div><div id="tzTime" class="result-value empty">-</div></div>
+            <div class="result-item"><div class="result-label">UK time right now</div><div id="tzUKTime" class="result-value empty">-</div></div>
+            <div class="result-item"><div class="result-label">Difference from UK</div><div id="tzDiff" class="result-value plain empty">-</div></div>
+            <div class="result-item"><div class="result-label">Cities in this zone</div><div id="tzCities" class="result-value plain empty">-</div></div>
+        </div>
+        <p class="result-label" style="margin-bottom:8px">World clock (live)</p>
+        <div class="world-clock" id="worldClock"></div>
+    </div>
+
+    <div id="memoryTab" class="tab-content">
+        <p class="tab-title">Computer Memory</p>
+        <p class="tab-desc">A bit is the smallest unit of data (0 or 1). Everything on a computer, like photos, games, and videos, is made of bits!</p>
+        <div class="input-group">
+            <label>Value and unit</label>
+            <div class="input-row">
+                <input type="number" id="memInput" placeholder="e.g. 1" min="0" oninput="convertMemory()">
+                <select id="memFrom" onchange="convertMemory()">
+                    <option value="bit">Bits</option>
+                    <option value="B">Bytes (B)</option>
+                    <option value="KB">Kilobytes (KB)</option>
+                    <option value="MB" selected>Megabytes (MB)</option>
+                    <option value="GB">Gigabytes (GB)</option>
+                    <option value="TB">Terabytes (TB)</option>
+                    <option value="PB">Petabytes (PB)</option>
+                </select>
+            </div>
+        </div>
+        <div class="results-grid two-col" id="memResults">
+            <div class="result-item" style="grid-column:1/-1"><div class="result-label">Conversions</div><div class="result-value plain empty">enter a value above</div></div>
+        </div>
+        <div style="margin-top:20px; font-size:0.85rem; color:var(--text-muted); background:var(--result-bg); border-radius:10px; padding:16px; border:1px solid var(--border); line-height:1.7">
+            <strong style="color:var(--accent)">Scale guide:</strong><br>
+            A text message ≈ 1 KB, a photo ≈ 3-5 MB, a song ≈ 5 MB, a film ≈ 4 GB, a large game ≈ 50-100 GB. A 1 TB hard drive holds ≈ 250,000 photos.
+        </div>
+    </div>
+
+    <div id="ohmTab" class="tab-content">
+        <p class="tab-title">Ohm's Law</p>
+        <p class="tab-desc">Fill in any <strong>two</strong> values and the third will be calculated automatically.</p>
+        <div class="plain-box">
+            <strong>V</strong> = Voltage (Volts, V) - the push that drives electricity around a circuit<br>
+            <strong>I</strong> = Current (Amps, A) - how much electricity is actually flowing<br>
+            <strong>R</strong> = Resistance (Ohms, Ω) - how hard it is for electricity to flow<br><br>
+            Push harder (↑V) → more flows. More resistance (↑R) → less flows.
+        </div>
+        <div class="ohm-box">
+            <div class="ohm-top">V</div>
+            <div class="ohm-bot">I</div>
+            <div class="ohm-bot">R</div>
+        </div>
+        <p style="text-align:center; font-size:0.85rem; color:var(--text-muted); margin:-8px 0 24px">
+            Cover the letter you want: V = I × R · I = V ÷ R · R = V ÷ I
+        </p>
+        <div class="ohm-inputs">
+            <div class="ohm-field input-group"><label>V - Voltage (Volts)</label><input type="number" id="ohmV" placeholder="e.g. 12" min="0" oninput="convertOhm()"></div>
+            <div class="ohm-field input-group"><label>I - Current (Amps)</label><input type="number" id="ohmI" placeholder="e.g. 2" min="0" oninput="convertOhm()"></div>
+            <div class="ohm-field input-group"><label>R - Resistance (Ω)</label><input type="number" id="ohmR" placeholder="e.g. 6" min="0" oninput="convertOhm()"></div>
+        </div>
+        <div class="result-item"><div class="result-label">Result</div><div id="ohmResult" class="result-value plain empty">fill in any two values above</div></div>
+    </div>
+
+    <div id="enigmaTab" class="tab-content">
+        <p class="tab-title">Enigma Machine</p>
+        <p class="tab-desc">The Enigma machine was used by Germany in WW2 to send secret messages. Each letter is scrambled through a rotor. After every letter, the rotor clicks one step forward, changing the scrambling!</p>
+        <div class="plain-box">
+            <strong>How it works - 3 steps per letter:</strong><br>
+            1️⃣ Signal goes <strong>forward through the rotor</strong> (shifts by position, looks up the wire)<br>
+            2️⃣ Signal hits the <strong>reflector</strong> - a fixed mirror that bounces it back<br>
+            3️⃣ Signal goes <strong>back through the rotor</strong> (in reverse) → lamp lights up<br><br>
+            The reflector is the clever bit. Because every letter maps to a <em>different</em> letter and the pairing is mutual (if A↔X then X↔A), the whole machine is <strong>self-reciprocal</strong>. Type HELLO → get ADGRZ. Type ADGRZ → get HELLO back. <strong>No mode switch needed!</strong><br><br>
+            Reflector used here: <strong>UKW-B</strong> = YRUHQSLDPXNGOKMIEBFZCWVJAT<br>
+            (e.g. A↔Y, B↔R, C↔U ... all pairs are mutual)
+        </div>
+        <div class="enigma-config-top">
+            <div class="input-group">
+                <label>Number of rotors</label>
+                <select id="enigmaCount" onchange="enigmaSetCount()">
+                    <option value="1">1 rotor</option>
+                    <option value="2">2 rotors</option>
+                    <option value="3" selected>3 rotors</option>
+                    <option value="4">4 rotors</option>
+                </select>
+            </div>
+            <button class="enigma-reset-btn" onclick="enigmaReset()">↺ Reset</button>
+        </div>
+        <div id="enigmaRotorGrid"></div>
+        <div class="enigma-rotor-display" id="enigmaRotorDisplay"></div>
+        <div class="input-group">
+            <label>Your message (letters only - spaces ignored)</label>
+            <textarea id="enigmaInput" placeholder="Type a message, e.g. HELLO..." oninput="enigmaUpdate()"></textarea>
+        </div>
+        <div class="results-grid" style="margin-bottom:8px">
+            <div class="result-item">
+                <div class="result-label-row">
+                    <div class="result-label">Output (same settings encrypt and decrypt)</div>
+                    <button class="copy-btn" id="enigmaCopyBtn" onclick="enigmaCopy()" disabled title="Copy output">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        Copy
+                    </button>
+                </div>
+                <div id="enigmaOutput" class="result-value empty">type a message above</div>
+            </div>
+        </div>
+        <div class="enigma-table-wrap" id="enigmaTableWrap" style="display:none">
+            <table class="enigma-tbl">
+                <thead><tr><th>#</th><th>Positions (L→R)</th><th>In</th><th>Out</th></tr></thead>
+                <tbody id="enigmaTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</main>
+
+<script>
+    // Helpers
+    function openTab(evt, id) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        evt.currentTarget.classList.add('active');
+    }
+    function show(id, value) { const el = document.getElementById(id); el.textContent = value; el.classList.remove('empty'); }
+    function clear(id, p) { const el = document.getElementById(id); el.textContent = p || '-'; el.classList.add('empty'); }
+
+    // Number Converter
+    function convertNumber() {
+        const raw = document.getElementById('numInput').value.trim();
+        const ids = ['numBinaryResult','numHexResult','numOctalResult','numBitsResult'];
+        if (raw === '') { ids.forEach(id => clear(id,'enter a number')); return; }
+        const num = Math.floor(parseFloat(raw));
+        if (isNaN(num) || num < 0) { ids.forEach(id => clear(id,'enter a positive whole number')); return; }
+        const bin = num.toString(2);
+        show('numBinaryResult', bin);
+        show('numHexResult', num.toString(16).toUpperCase());
+        show('numOctalResult', num.toString(8));
+        show('numBitsResult', bin.length + (bin.length === 1 ? ' bit' : ' bits'));
+    }
+
+    // Text to Binary
+    function convertText() {
+        const text = document.getElementById('textInput').value;
+        if (!text) { clear('textBinaryResult','type something above'); return; }
+        show('textBinaryResult', text.split('').map(c => c.charCodeAt(0).toString(2).padStart(8,'0')).join(' '));
+    }
+
+    // Morse Code
+    const MORSE = { A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+        '1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.','0':'-----',' ':'/','.' :'.-.-.-',',':'--..--','?':'..--..','!':'-.-.--','-':'-....-' };
+    function convertMorse() {
+        const text = document.getElementById('morseInput').value;
+        if (!text) { clear('morseResult','type something above'); return; }
+        show('morseResult', text.toUpperCase().split('').map(c => MORSE[c] || (c==='\n'?'\n':'?')).join(' '));
+    }
+
+    // Roman Numerals
+    const ROMAN_MAP = [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+    function toRoman(n) { let o=''; for(const[v,s] of ROMAN_MAP) while(n>=v){o+=s;n-=v;} return o; }
+    function convertRoman() {
+        const raw = document.getElementById('romanInput').value.trim();
+        if (!raw) { clear('romanResult','enter a number'); return; }
+        const n = parseInt(raw);
+        if (isNaN(n)||n<1||n>3999) { clear('romanResult','enter a whole number between 1 and 3999'); return; }
+        show('romanResult', toRoman(n));
+    }
+
+    // Caesar Cipher
+    function caesarShift(text, n) {
+        return text.split('').map(c => {
+            if (c>='a'&&c<='z') return String.fromCharCode(((c.charCodeAt(0)-97+n)%26)+97);
+            if (c>='A'&&c<='Z') return String.fromCharCode(((c.charCodeAt(0)-65+n)%26)+65);
+            return c;
+        }).join('');
+    }
+    function convertCipher() {
+        const text = document.getElementById('cipherInput').value;
+        const shift = parseInt(document.getElementById('cipherShift').value);
+        if (!text) { clear('cipherResult','type a message above'); clear('cipherDecoded','type a message above'); return; }
+        show('cipherResult', caesarShift(text, shift));
+        show('cipherDecoded', caesarShift(text, 26-shift));
+    }
+
+    // Temperature
+    function tempFact(c) {
+        if (c<=-273.15) return '🧊 Absolute zero - nothing can be colder';
+        if (c<-50) return '🥶 Colder than Antarctica in winter';
+        if (c<=0) return '❄️ At or below freezing - water turns to ice';
+        if (c<10) return '🧥 Very cold - wrap up warm!';
+        if (c<16) return '🌤️ Cool - maybe grab a jumper';
+        if (c<24) return '☀️ Comfortable room temperature';
+        if (c<32) return '😎 Warm - great beach weather';
+        if (c<40) return '🥵 Hot - stay hydrated!';
+        if (c<100) return '🔥 Very hot!';
+        if (c===100) return '💨 Boiling point of water at sea level';
+        return '🌋 Hotter than boiling water!';
+    }
+    function convertTemp() {
+        const raw = document.getElementById('tempInput').value.trim();
+        const ids = ['tempC','tempF','tempK','tempFact'];
+        if (!raw) { ids.forEach(id=>clear(id,'-')); return; }
+        const val = parseFloat(raw); if (isNaN(val)) { ids.forEach(id=>clear(id,'enter a valid number')); return; }
+        const unit = document.getElementById('tempUnit').value;
+        let c,f,k;
+        if (unit==='C'){c=val;f=c*9/5+32;k=c+273.15;}
+        else if (unit==='F'){f=val;c=(f-32)*5/9;k=c+273.15;}
+        else{k=val;c=k-273.15;f=c*9/5+32;}
+        if (k<0){ids.forEach(id=>clear(id,'below absolute zero - impossible!'));return;}
+        show('tempC',c.toFixed(2)+' °C'); show('tempF',f.toFixed(2)+' °F'); show('tempK',k.toFixed(2)+' K');
+        show('tempFact', tempFact(c)); document.getElementById('tempFact').classList.add('plain');
+    }
+
+    // Metric / Imperial
+    const UNIT_META = {
+        mm:{group:'length',factor:0.001,label:'mm',name:'millimetres'},cm:{group:'length',factor:0.01,label:'cm',name:'centimetres'},
+        m:{group:'length',factor:1,label:'m',name:'metres'},km:{group:'length',factor:1000,label:'km',name:'kilometres'},
+        in:{group:'length',factor:0.0254,label:'in',name:'inches'},ft:{group:'length',factor:0.3048,label:'ft',name:'feet'},
+        mi:{group:'length',factor:1609.344,label:'mi',name:'miles'},
+        g:{group:'weight',factor:0.001,label:'g',name:'grams'},kg:{group:'weight',factor:1,label:'kg',name:'kilograms'},
+        oz:{group:'weight',factor:0.0283495,label:'oz',name:'ounces'},lb:{group:'weight',factor:0.453592,label:'lb',name:'pounds'},
+        st:{group:'weight',factor:6.35029,label:'st',name:'stone'},
+        ms:{group:'speed',factor:1,label:'m/s',name:'metres/sec'},kph:{group:'speed',factor:1/3.6,label:'km/h',name:'km per hour'},
+        mph:{group:'speed',factor:0.44704,label:'mph',name:'miles per hour'},
+    };
+    const UNIT_GROUPS = { length:['mm','cm','m','km','in','ft','mi'], weight:['g','kg','oz','lb','st'], speed:['ms','kph','mph'] };
+    function fmtNum(n) {
+        if (n===0) return '0';
+        if (Math.abs(n)<0.005) return '< 0.01';
+        if (Math.abs(n)>=1e6) return n.toLocaleString('en-GB',{maximumFractionDigits:2});
+        return parseFloat(n.toFixed(2)).toString();
+    }
+    function convertUnits() {
+        const raw = document.getElementById('unitsInput').value.trim();
+        const fromKey = document.getElementById('unitsFrom').value;
+        const container = document.getElementById('unitsResults');
+        const emptyHTML = '<div class="result-item" style="grid-column:1/-1"><div class="result-label">Conversions</div><div class="result-value plain empty">enter a value above</div></div>';
+        if (!raw) { container.innerHTML = emptyHTML; return; }
+        const val = parseFloat(raw); if (isNaN(val)) { container.innerHTML = emptyHTML; return; }
+        const from = UNIT_META[fromKey], base = val * from.factor;
+        container.innerHTML = UNIT_GROUPS[from.group].filter(k=>k!==fromKey).map(k => {
+            const u = UNIT_META[k];
+            return `<div class="result-item"><div class="result-label">${u.name}</div><div class="result-value">${fmtNum(base/u.factor)} ${u.label}</div></div>`;
+        }).join('');
+    }
+
+    // Colour Converter
+    function colourPickerChanged() {
+        const hex = document.getElementById('colourPicker').value;
+        document.getElementById('hexInput').value = hex;
+        document.getElementById('colourName').textContent = hex.toUpperCase();
+        const [r,g,b] = hex.replace('#','').match(/.{2}/g).map(x=>parseInt(x,16));
+        show('colR',r); show('colG',g); show('colB',b); show('colRGB',`rgb(${r}, ${g}, ${b})`);
+    }
+    function convertColour() {
+        let hex = document.getElementById('hexInput').value.trim();
+        if (hex && !hex.startsWith('#')) hex = '#'+hex;
+        const ids = ['colR','colG','colB','colRGB'];
+        if (!hex||hex.length<4) { ids.forEach(id=>clear(id,'-')); return; }
+        if (/^#[0-9a-fA-F]{3}$/.test(hex)) hex = '#'+[1,2,3].map(i=>hex[i]+hex[i]).join('');
+        if (!/^#[0-9a-fA-F]{6}$/.test(hex)) { ids.forEach(id=>clear(id,'invalid hex - try #FF5733')); return; }
+        const [r,g,b] = hex.replace('#','').match(/.{2}/g).map(x=>parseInt(x,16));
+        document.getElementById('colourPicker').value = hex;
+        document.getElementById('colourName').textContent = hex.toUpperCase();
+        show('colR',r); show('colG',g); show('colB',b); show('colRGB',`rgb(${r}, ${g}, ${b})`);
+    }
+
+    // Fractions
+    function gcd(a,b){return b===0?a:gcd(b,a%b);}
+    function convertFraction() {
+        const nv = document.getElementById('fracNum').value.trim(), dv = document.getElementById('fracDen').value.trim();
+        const ids = ['fracDecimal','fracPercent','fracSimplified'];
+        if (!nv||!dv){ids.forEach(id=>clear(id,'-'));return;}
+        const n=parseInt(nv),d=parseInt(dv);
+        if(isNaN(n)||isNaN(d)){ids.forEach(id=>clear(id,'enter whole numbers'));return;}
+        if(d===0){ids.forEach(id=>clear(id,'cannot divide by zero!'));return;}
+        const dec=n/d;
+        show('fracDecimal', dec.toFixed(6).replace(/\.?0+$/,''));
+        show('fracPercent', (dec*100).toFixed(4).replace(/\.?0+$/,'')+'%');
+        const g=gcd(Math.abs(n),Math.abs(d)); let sn=n/g,sd=d/g;
+        if(sd<0){sn=-sn;sd=-sd;}
+        show('fracSimplified', sd===1?String(sn):`${sn} / ${sd}`);
+    }
+
+    // pH Scale
+    const PH_POINTS = [
+        {ph:0,   type:'Strong acid',       label:'Battery acid'},
+        {ph:0.5, type:'Strong acid',       label:'Hydrochloric acid (HCl)'},
+        {ph:1,   type:'Strong acid',       label:'Stomach acid'},
+        {ph:1.5, type:'Strong acid',       label:'Dilute sulphuric acid'},
+        {ph:2,   type:'Acid',              label:'Lemon juice'},
+        {ph:2.5, type:'Acid',              label:'Vinegar'},
+        {ph:3,   type:'Acid',              label:'Orange juice, cola'},
+        {ph:3.5, type:'Acid',              label:'Grapefruit juice'},
+        {ph:4,   type:'Acid',              label:'Tomato juice'},
+        {ph:4.5, type:'Weak acid',         label:'Black coffee, beer'},
+        {ph:5,   type:'Weak acid',         label:'Rainwater'},
+        {ph:5.5, type:'Weak acid',         label:'Banana'},
+        {ph:6,   type:'Slightly acidic',   label:'Milk'},
+        {ph:6.5, type:'Slightly acidic',   label:'Saliva, egg white'},
+        {ph:7,   type:'Neutral',           label:'Pure water'},
+        {ph:7.4, type:'Slightly alkaline', label:'Human blood'},
+        {ph:8,   type:'Slightly alkaline', label:'Seawater'},
+        {ph:8.3, type:'Slightly alkaline', label:'Baking soda'},
+        {ph:9,   type:'Alkaline',          label:'Toothpaste, soap'},
+        {ph:9.5, type:'Alkaline',          label:'Borax'},
+        {ph:10,  type:'Alkaline',          label:'Milk of magnesia'},
+        {ph:10.5,type:'Alkaline',          label:'Antacid tablets'},
+        {ph:11,  type:'Alkaline',          label:'Ammonia solution'},
+        {ph:11.5,type:'Strong alkali',     label:'Hair relaxer'},
+        {ph:12,  type:'Strong alkali',     label:'Soapy water'},
+        {ph:12.5,type:'Strong alkali',     label:'Lime water'},
+        {ph:13,  type:'Strong alkali',     label:'Bleach, oven cleaner'},
+        {ph:13.5,type:'Strong alkali',     label:'Caustic soda solution'},
+        {ph:14,  type:'Strong alkali',     label:'Drain cleaner'},
+    ];
+    
+    (function buildPHTable() {
+        document.getElementById('phTableBody').innerHTML = PH_POINTS.map(p =>
+            `<tr id="ph_row_${p.ph.toString().replace('.','_')}"><td>${p.ph.toFixed(1)}</td><td>${p.type}</td><td>${p.label}</td></tr>`
+        ).join('');
+    })();
+    function convertPH() {
+        const ph = parseFloat(document.getElementById('phSlider').value);
+        document.getElementById('phNeedle').style.left = (ph/14*100)+'%';
+        const nearest = PH_POINTS.reduce((a,b) => Math.abs(b.ph-ph)<Math.abs(a.ph-ph)?b:a);
+        const typeEl = document.getElementById('phType'), exEl = document.getElementById('phExample');
+        typeEl.textContent = nearest.type; typeEl.classList.remove('empty'); typeEl.classList.add('plain');
+        exEl.textContent = nearest.label; exEl.classList.remove('empty'); exEl.classList.add('plain');
+        PH_POINTS.forEach(p => {
+            const row = document.getElementById('ph_row_'+p.ph.toString().replace('.','_'));
+            if (row) row.className = Math.abs(p.ph-ph)<=0.3 ? 'ph-hl' : '';
+        });
+        const nearestRow = document.getElementById('ph_row_'+nearest.ph.toString().replace('.','_'));
+        if (nearestRow) nearestRow.scrollIntoView({block:'nearest', behavior:'smooth'});
+    }
+
+    // Times Tables
+    function convertTimes() {
+        const n = parseInt(document.getElementById('timesSelect').value);
+        const grid = document.getElementById('timesGrid');
+        if (!n) { grid.innerHTML = ''; return; }
+        grid.innerHTML = Array.from({length:20},(_,i)=>{
+            const m=i+1,p=n*m;
+            return `<div class="times-cell">${n}</div><div class="times-cell">× ${m}</div><div class="times-cell hl">= ${p}</div>`;
+        }).join('');
+    }
+
+    // Time Zones
+    const TZ_CITIES = {
+        '-12':'Baker Island, Howland Island','-11':'Samoa, Niue','-10':'Hawaii, Tahiti',
+        '-9.5':'Marquesas Islands','-9':'Alaska','-8':'Los Angeles, Vancouver, Seattle',
+        '-7':'Denver, Phoenix, Calgary','-6':'Chicago, Mexico City, Guatemala City',
+        '-5':'New York, Toronto, Lima, Bogotá','-4':'Halifax, Caracas, Santiago',
+        '-3.5':'St Johns (Newfoundland)','-3':'Buenos Aires, São Paulo, Montevideo',
+        '-2':'South Georgia','-1':'Azores','0':'London, Dublin, Lisbon, Reykjavik',
+        '1':'Paris, Berlin, Rome, Madrid, Lagos','2':'Cairo, Johannesburg, Athens, Helsinki',
+        '3':'Moscow, Istanbul, Nairobi, Riyadh','3.5':'Tehran',
+        '4':'Dubai, Abu Dhabi, Baku','4.5':'Kabul',
+        '5':'Karachi, Islamabad, Tashkent','5.5':'Mumbai, Delhi, Kolkata',
+        '5.75':'Kathmandu','6':'Dhaka, Almaty','6.5':'Yangon',
+        '7':'Bangkok, Jakarta, Ho Chi Minh City','8':'Beijing, Singapore, Hong Kong, Perth',
+        '9':'Tokyo, Seoul','9.5':'Adelaide, Darwin','10':'Sydney, Melbourne, Brisbane',
+        '11':'Solomon Islands, Noumea','12':'Auckland, Wellington, Fiji',
+        '13':'Tonga','14':'Kiribati (Line Islands)',
+    };
+    const WORLD_CITIES = [
+        {name:'London',  flag:'🇬🇧', tz:'Europe/London'},
+        {name:'Paris',   flag:'🇫🇷', tz:'Europe/Paris'},
+        {name:'Cairo',   flag:'🇪🇬', tz:'Africa/Cairo'},
+        {name:'Dubai',   flag:'🇦🇪', tz:'Asia/Dubai'},
+        {name:'Mumbai',  flag:'🇮🇳', tz:'Asia/Kolkata'},
+        {name:'Singapore',flag:'🇸🇬',tz:'Asia/Singapore'},
+        {name:'Tokyo',   flag:'🇯🇵', tz:'Asia/Tokyo'},
+        {name:'Sydney',  flag:'🇦🇺', tz:'Australia/Sydney'},
+        {name:'New York',flag:'🇺🇸', tz:'America/New_York'},
+        {name:'Chicago', flag:'🇺🇸', tz:'America/Chicago'},
+        {name:'Los Angeles',flag:'🇺🇸',tz:'America/Los_Angeles'},
+        {name:'São Paulo',flag:'🇧🇷',tz:'America/Sao_Paulo'},
+    ];
+    function getCityTime(tz) {
+        return new Date().toLocaleTimeString('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+    }
+    function getCityUTCOffset(tz) {
+        const now = new Date();
+        const city = new Date(now.toLocaleString('en-US',{timeZone:tz}));
+        const utc  = new Date(now.toLocaleString('en-US',{timeZone:'UTC'}));
+        const h = (city-utc)/3600000;
+        const rounded = Math.round(h*2)/2;
+        return rounded>=0 ? `UTC+${rounded}` : `UTC${rounded}`;
+    }
+    function getUKOffset() {
+        const now = new Date();
+        const uk  = new Date(now.toLocaleString('en-US',{timeZone:'Europe/London'}));
+        const utc = new Date(now.toLocaleString('en-US',{timeZone:'UTC'}));
+        return Math.round((uk-utc)/3600000);
+    }
+    function formatUTCTime(offsetHours) {
+        const now = new Date();
+        const utcMs = now.getTime() + now.getTimezoneOffset()*60000;
+        const d = new Date(utcMs + offsetHours*3600000);
+        return `${d.getUTCHours().toString().padStart(2,'0')}:${d.getUTCMinutes().toString().padStart(2,'0')}:${d.getUTCSeconds().toString().padStart(2,'0')}`;
+    }
+    function updateWorldClock() {
+        document.getElementById('worldClock').innerHTML =
+            '<div class="wc-row wc-head"><div class="wc-cell">City</div><div class="wc-cell">Zone</div><div class="wc-cell">Time</div></div>' +
+            WORLD_CITIES.map(c => {
+                const isUK = c.tz === 'Europe/London';
+                return `<div class="wc-row${isUK?' wc-uk':''}"><div class="wc-cell">${c.flag} ${c.name}</div><div class="wc-cell">${getCityUTCOffset(c.tz)}</div><div class="wc-cell wc-time">${getCityTime(c.tz)}</div></div>`;
+            }).join('');
+    }
+    let _tzCurrentOffset = 0;
+    function tzUpdateDisplay(offset) {
+        _tzCurrentOffset = offset;
+        const label = (offset >= 0 ? 'UTC+' : 'UTC') + offset;
+        document.getElementById('tzOffsetBadge').textContent = label + ' - drag the red line!';
+        const ukOffset = getUKOffset();
+        show('tzTime', formatUTCTime(offset));
+        show('tzUKTime', formatUTCTime(ukOffset));
+        const diff = offset - ukOffset;
+        const diffStr = diff === 0 ? 'Same time as UK' : `${diff > 0 ? '+' : ''}${diff} hour${Math.abs(diff) === 1 ? '' : 's'} vs UK`;
+        show('tzDiff', diffStr); document.getElementById('tzDiff').classList.add('plain');
+        const key = String(offset);
+        const cities = TZ_CITIES[key] || TZ_CITIES[String(Math.round(offset))] || 'Open ocean / no land here';
+        show('tzCities', cities); document.getElementById('tzCities').classList.add('plain');
+    }
+    (function initTZMap() {
+        const MAP_W = 600, MAP_H = 240;
+        let tzLineX = MAP_W / 2;
+        const mapCanvas = document.getElementById('tzMapCanvas');
+        const mapCtx = mapCanvas.getContext('2d');
+        const bgCanvas = document.createElement('canvas');
+        bgCanvas.width = MAP_W; bgCanvas.height = MAP_H;
+        const bgCtx = bgCanvas.getContext('2d');
+
+        function ll2xy(lon, lat) {
+            return [(lon + 180) / 360 * MAP_W, (90 - lat) / 180 * MAP_H];
+        }
+        function poly(ctx, coords, fill) {
+            ctx.beginPath();
+            const [x0, y0] = ll2xy(coords[0][0], coords[0][1]);
+            ctx.moveTo(x0, y0);
+            for (let i = 1; i < coords.length; i++) {
+                const [x, y] = ll2xy(coords[i][0], coords[i][1]);
+                ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fillStyle = fill; ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 0.5; ctx.stroke();
+        }
+
+        function drawBaseMap() {
+            bgCtx.fillStyle = '#122A34'; bgCtx.fillRect(0, 0, MAP_W, MAP_H);
+            bgCtx.strokeStyle = 'rgba(255,255,255,0.05)'; bgCtx.lineWidth = 1;
+            for (let lon = -180; lon <= 180; lon += 15) {
+                const x = (lon + 180) / 360 * MAP_W;
+                bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x, MAP_H); bgCtx.stroke();
+            }
+            bgCtx.strokeStyle = 'rgba(255,255,255,0.1)'; bgCtx.lineWidth = 1;
+            bgCtx.beginPath(); bgCtx.moveTo(0, MAP_H/2); bgCtx.lineTo(MAP_W, MAP_H/2); bgCtx.stroke();
+
+            const L = '#1e4258';
+            poly(bgCtx, [[-180,-68],[180,-68],[180,-90],[-180,-90]], '#1a3545');
+            poly(bgCtx, [[-55,83],[-73,76],[-75,65],[-52,62],[-42,66],[-22,72],[-22,83]], L);
+            poly(bgCtx, [[-24,63],[-13,63],[-13,66],[-24,66]], L);
+            poly(bgCtx, [[-168,72],[-140,60],[-124,49],[-118,33],[-97,26],[-87,30],
+                [-83,25],[-75,45],[-65,47],[-53,47],[-55,52],[-65,67],[-96,74],[-120,72],[-168,72]], L);
+            poly(bgCtx, [[-85,22],[-74,20],[-74,23],[-85,23]], L);
+            poly(bgCtx, [[-80,12],[-76,8],[-60,5],[-50,-5],[-36,-6],
+                [-35,-20],[-55,-35],[-68,-56],[-76,-50],[-80,-20],[-80,12]], L);
+            poly(bgCtx, [[-5.5,49.8],[-2,50],[0,51.5],[0,54],[-4,56.5],[-6.5,58.5],[-6,56],[-5.5,49.8]], L);
+            poly(bgCtx, [[-10,51.5],[-6,51.5],[-6,55.5],[-10,55]], L);
+            poly(bgCtx, [[-9,36],[0,36],[12,38],[20,36],[28,41],[30,47],
+                [28,56],[20,58],[15,60],[10,64],[5,58],[0,50],[-5,48],[-9,44],[-9,36]], L);
+            poly(bgCtx, [[5,58],[10,64],[15,70],[20,70],[28,71],[30,68],
+                [25,63],[20,58],[15,60],[10,64],[5,58]], L);
+            poly(bgCtx, [[-18,15],[-15,10],[-5,5],[5,-5],[15,-18],[33,-35],
+                [38,-20],[42,11],[45,12],[38,18],[32,31],[25,33],[10,38],[0,36],[-5,35],[-18,15]], L);
+            poly(bgCtx, [[44,-12],[50,-12],[50,-25],[44,-25]], L);
+            poly(bgCtx, [[28,41],[38,41],[50,37],[60,23],[72,22],[76,10],[80,8],
+                [90,22],[100,5],[105,10],[108,5],[115,0],[122,0],[132,4],
+                [142,40],[145,46],[135,50],[122,56],[105,56],[90,61],
+                [75,56],[62,67],[50,71],[32,73],[22,66],[14,60],[20,58],
+                [28,56],[30,47],[28,41]], L);
+            poly(bgCtx, [[68,22],[72,22],[76,10],[80,8],[82,15],[80,22],[76,22],[68,22]], L);
+            poly(bgCtx, [[80,6],[82,6],[82,10],[80,10]], L);
+            poly(bgCtx, [[130,31],[132,34],[136,36],[140,38],[141,41],[132,44],[130,40],[130,31]], L);
+            poly(bgCtx, [[126,34],[129,34],[129,38],[126,38]], L);
+            poly(bgCtx, [[120,22],[122,22],[122,25],[120,25]], L);
+            poly(bgCtx, [[118,8],[122,8],[122,18],[118,18]], L);
+            poly(bgCtx, [[96,-6],[110,-6],[110,4],[96,4]], L);
+            poly(bgCtx, [[110,-8],[120,-8],[120,-5],[110,-5]], L);
+            poly(bgCtx, [[141,-6],[150,-6],[150,-3],[141,-3]], L);
+            poly(bgCtx, [[114,-22],[118,-35],[122,-34],[130,-33],[136,-35],
+                [140,-38],[148,-38],[154,-28],[152,-24],[145,-15],
+                [136,-12],[130,-15],[122,-22],[114,-22]], L);
+            poly(bgCtx, [[172,-34],[175,-41],[172,-46],[169,-46],[169,-41],[172,-34]], L);
+
+            bgCtx.fillStyle = 'rgba(255,255,255,0.4)';
+            bgCtx.font = 'bold 9px sans-serif';
+            bgCtx.textAlign = 'center';
+            for (let tz = -12; tz <= 12; tz += 3) {
+                const x = (tz * 15 + 180) / 360 * MAP_W;
+                bgCtx.fillText((tz >= 0 ? '+' : '') + tz, x, MAP_H - 5);
+            }
+        }
+
+        function redrawMap() {
+            mapCtx.drawImage(bgCanvas, 0, 0);
+            mapCtx.fillStyle = 'rgba(14, 165, 233, 0.15)';
+            mapCtx.fillRect(tzLineX - 6, 0, 12, MAP_H);
+            mapCtx.strokeStyle = '#0ea5e9'; mapCtx.lineWidth = 2.5; mapCtx.setLineDash([]);
+            mapCtx.beginPath(); mapCtx.moveTo(tzLineX, 0); mapCtx.lineTo(tzLineX, MAP_H); mapCtx.stroke();
+            mapCtx.fillStyle = '#0ea5e9';
+            mapCtx.beginPath(); mapCtx.arc(tzLineX, MAP_H / 2, 7, 0, Math.PI * 2); mapCtx.fill();
+            mapCtx.fillStyle = '#ebf0f1';
+            mapCtx.beginPath(); mapCtx.arc(tzLineX, MAP_H / 2, 3, 0, Math.PI * 2); mapCtx.fill();
+        }
+
+        function xToOffset(x) {
+            const lon = (x / MAP_W * 360) - 180;
+            return Math.round(lon / 15 * 2) / 2;
+        }
+        function offsetToX(offset) {
+            return (offset * 15 + 180) / 360 * MAP_W;
+        }
+        function getEventX(e) {
+            const rect = mapCanvas.getBoundingClientRect();
+            const scaleX = MAP_W / rect.width;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            return Math.max(0, Math.min(MAP_W, (clientX - rect.left) * scaleX));
+        }
+
+        let dragging = false;
+        function handleDrag(e) {
+            e.preventDefault();
+            const rawX = getEventX(e);
+            const offset = xToOffset(rawX);
+            tzLineX = offsetToX(offset);
+            redrawMap();
+            tzUpdateDisplay(offset);
+        }
+        mapCanvas.addEventListener('mousedown', e => { dragging = true; handleDrag(e); });
+        document.addEventListener('mousemove', e => { if (dragging) handleDrag(e); });
+        document.addEventListener('mouseup', () => { dragging = false; });
+        mapCanvas.addEventListener('touchstart', e => { dragging = true; handleDrag(e); }, {passive:false});
+        document.addEventListener('touchmove', e => { if (dragging) handleDrag(e); }, {passive:false});
+        document.addEventListener('touchend', () => { dragging = false; });
+
+        drawBaseMap();
+        tzLineX = offsetToX(0);
+        redrawMap();
+        tzUpdateDisplay(0);
+        window._tzRedraw = redrawMap;
+    })();
+
+    // Computer Memory
+    const MEM_META = {
+        bit:{factor:1,              label:'bits',  name:'Bits'},
+        B:  {factor:8,              label:'B',     name:'Bytes'},
+        KB: {factor:8*1024,         label:'KB',    name:'Kilobytes'},
+        MB: {factor:8*1024**2,      label:'MB',    name:'Megabytes'},
+        GB: {factor:8*1024**3,      label:'GB',    name:'Gigabytes'},
+        TB: {factor:8*1024**4,      label:'TB',    name:'Terabytes'},
+        PB: {factor:8*1024**5,      label:'PB',    name:'Petabytes'},
+    };
+    const MEM_ORDER = ['bit','B','KB','MB','GB','TB','PB'];
+    function fmtMem(bits, unit) {
+        const val = bits / MEM_META[unit].factor;
+        if (val === 0) return '0';
+        if (val < 0.0001) return '< 0.0001';
+        if (val >= 1e15) return val.toExponential(2);
+        if (val >= 1000) return val.toLocaleString('en-GB',{maximumFractionDigits:3});
+        return parseFloat(val.toPrecision(6)).toString().replace(/\.?0+$/,'');
+    }
+    function convertMemory() {
+        const raw = document.getElementById('memInput').value.trim();
+        const fromKey = document.getElementById('memFrom').value;
+        const container = document.getElementById('memResults');
+        const emptyHTML = '<div class="result-item" style="grid-column:1/-1"><div class="result-label">Conversions</div><div class="result-value plain empty">enter a value above</div></div>';
+        if (!raw) { container.innerHTML = emptyHTML; return; }
+        const val = parseFloat(raw); if (isNaN(val)||val<0) { container.innerHTML = emptyHTML; return; }
+        const bits = val * MEM_META[fromKey].factor;
+        container.innerHTML = MEM_ORDER.filter(k=>k!==fromKey).map(k => {
+            const u = MEM_META[k];
+            return `<div class="result-item"><div class="result-label">${u.name}</div><div class="result-value">${fmtMem(bits,k)} ${u.label}</div></div>`;
+        }).join('');
+    }
+
+    // Ohm's Law
+    function fmtOhm(n) { return parseFloat(n.toPrecision(5)).toString().replace(/\.?0+$/,''); }
+    function convertOhm() {
+        const vRaw=document.getElementById('ohmV').value.trim();
+        const iRaw=document.getElementById('ohmI').value.trim();
+        const rRaw=document.getElementById('ohmR').value.trim();
+        const v=parseFloat(vRaw), i=parseFloat(iRaw), r=parseFloat(rRaw);
+        const vOk=vRaw!==''&&!isNaN(v)&&v>=0;
+        const iOk=iRaw!==''&&!isNaN(i)&&i>=0;
+        const rOk=rRaw!==''&&!isNaN(r)&&r>=0;
+        const el = document.getElementById('ohmResult');
+        el.classList.remove('empty'); el.classList.add('plain');
+        if (vOk && iOk && !rOk) {
+            if (i===0) { el.textContent='Current (I) cannot be zero'; return; }
+            el.textContent = `R = V ÷ I  →  R = ${fmtOhm(v)} ÷ ${fmtOhm(i)} = ${fmtOhm(v/i)} Ω`;
+        } else if (vOk && rOk && !iOk) {
+            if (r===0) { el.textContent='Resistance (R) cannot be zero'; return; }
+            el.textContent = `I = V ÷ R  →  I = ${fmtOhm(v)} ÷ ${fmtOhm(r)} = ${fmtOhm(v/r)} A`;
+        } else if (iOk && rOk && !vOk) {
+            el.textContent = `V = I × R  →  V = ${fmtOhm(i)} × ${fmtOhm(r)} = ${fmtOhm(i*r)} V`;
+        } else if (vOk && iOk && rOk) {
+            const expected = i*r;
+            el.textContent = Math.abs(v-expected)<0.001
+                ? `✓ Consistent: ${fmtOhm(v)} V = ${fmtOhm(i)} A × ${fmtOhm(r)} Ω`
+                : `⚠ Check values: ${fmtOhm(i)} A × ${fmtOhm(r)} Ω = ${fmtOhm(expected)} V (not ${fmtOhm(v)} V)`;
+        } else {
+            el.textContent='fill in any two values above'; el.classList.add('empty'); el.classList.remove('plain');
+        }
+    }
+
+    // Enigma Machine
+    const ROTORS = {
+        'I':   'EKMFLGDQVZNTOWYHXUSPAIBRCJ',
+        'II':  'AJDKSIRUXBLHWTMCQGZNPYFVOE',
+        'III': 'BDFHJLCPRTXVZNYEIWGAKMUSQO',
+        'IV':  'ESOVPZJAYQUIRHXLNFTGKDCMWB',
+        'V':   'VZBRGITYUPSDNHLXAWMJQOFECK',
+    };
+    const REFLECTOR  = 'YRUHQSLDPXNGOKMIEBFZCWVJAT';
+    const NOTCHES    = { 'I':24, 'II':12, 'III':3, 'IV':17, 'V':7 };
+    const ROTOR_KEYS = ['I','II','III','IV','V'];
+    const ENIGMA_DEF = { rotors:['II','III','I','IV'], rings:[0,0,0,0], starts:[0,0,0,0] };
+    const ALP        = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+    function rotorFwd(rotor, sig, pos, ring) {
+        const j = (sig + pos - ring + 52) % 26;
+        const k = rotor.charCodeAt(j) - 65;
+        return (k - pos + ring + 52) % 26;
+    }
+    function rotorBwd(rotor, sig, pos, ring) {
+        const j = (sig + pos - ring + 52) % 26;
+        const m = rotor.indexOf(String.fromCharCode(65 + j));
+        return (m - pos + ring + 52) % 26;
+    }
+
+    function enigmaSlotLabels(n) {
+        if (n === 1) return ['Rotor'];
+        if (n === 2) return ['Left','Right'];
+        if (n === 3) return ['Left','Middle','Right'];
+        return ['Left','ML','MR','Right'];
+    }
+
+    function enigmaRenderRows(preserve) {
+        const n = parseInt(document.getElementById('enigmaCount').value);
+        const cur = Array.from({length:4}, (_,i) => ({
+            r:    (document.getElementById('enigmaR_'+i)    || {}).value ?? null,
+            ring: (document.getElementById('enigmaRing_'+i) || {}).value ?? null,
+            pos:  (document.getElementById('enigmaPos_'+i)  || {}).value ?? null,
+        }));
+        const labels = enigmaSlotLabels(n);
+        document.getElementById('enigmaRotorGrid').innerHTML = labels.map((lbl, i) => {
+            const defR  = ENIGMA_DEF.rotors[i] || 'I';
+            const rv    = (preserve && cur[i].r    != null) ? cur[i].r    : defR;
+            const ringv = (preserve && cur[i].ring != null) ? parseInt(cur[i].ring) : ENIGMA_DEF.rings[i];
+            const posv  = (preserve && cur[i].pos  != null) ? parseInt(cur[i].pos)  : ENIGMA_DEF.starts[i];
+            const rotorOpts = ROTOR_KEYS.map(r => `<option value="${r}"${r===rv?' selected':''}>${r}</option>`).join('');
+            const azOpts    = (sel) => ALP.split('').map((c,j) => `<option value="${j}"${j===sel?' selected':''}>${c}</option>`).join('');
+            return `<div class="enigma-rotor-slot">
+                <div class="enigma-slot-label">${lbl}</div>
+                <div><div class="enigma-slot-sub">Rotor</div>
+                    <select id="enigmaR_${i}" onchange="enigmaUpdate()">${rotorOpts}</select></div>
+                <div><div class="enigma-slot-sub">Ring</div>
+                    <select id="enigmaRing_${i}" onchange="enigmaUpdate()">${azOpts(ringv)}</select></div>
+                <div><div class="enigma-slot-sub">Start</div>
+                    <select id="enigmaPos_${i}" onchange="enigmaUpdate()">${azOpts(posv)}</select></div>
+            </div>`;
+        }).join('');
+    }
+
+    function enigmaSetCount() { enigmaRenderRows(true);  enigmaUpdate(); }
+    function enigmaReset() {
+        document.getElementById('enigmaCount').value = '3';
+        enigmaRenderRows(false);
+        document.getElementById('enigmaInput').value = '';
+        enigmaUpdate();
+    }
+
+    function enigmaCopy() {
+        const text = document.getElementById('enigmaOutput').textContent;
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.getElementById('enigmaCopyBtn');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '✓ Copied!';
+            setTimeout(() => { btn.innerHTML = orig; }, 1500);
+        });
+    }
+
+    function enigmaUpdate() {
+        const n = parseInt(document.getElementById('enigmaCount').value);
+        const rotorKeys = [], rings = [], startPos = [];
+        for (let i = 0; i < n; i++) {
+            const r = document.getElementById('enigmaR_'+i);
+            if (!r) return;
+            rotorKeys.push(r.value);
+            rings.push(parseInt(document.getElementById('enigmaRing_'+i).value));
+            startPos.push(parseInt(document.getElementById('enigmaPos_'+i).value));
+        }
+
+        const sLabels = enigmaSlotLabels(n);
+        document.getElementById('enigmaRotorDisplay').innerHTML = rotorKeys.map((key, i) => {
+            const rotor = ROTORS[key];
+            const hl    = startPos[i];
+            return `<div style="margin-bottom:${i<n-1?'8px':'0'}">
+                <div style="font-size:0.75rem;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">${sLabels[i]} - Rotor ${key} &nbsp;|&nbsp; start: ${ALP[startPos[i]]} &nbsp;|&nbsp; ring: ${ALP[rings[i]]}</div>
+                <div class="enigma-row">${ALP.split('').map((c,j)=>`<div class="enigma-cell${j===hl?' hl':''}">${c}</div>`).join('')}</div>
+                <div class="enigma-row">${ALP.split('').map(()=>`<div class="enigma-cell" style="color:var(--text-muted);font-size:0.75rem">↓</div>`).join('')}</div>
+                <div class="enigma-row">${rotor.split('').map((c,j)=>`<div class="enigma-cell${j===hl?' hl':''}">${c}</div>`).join('')}</div>
+            </div>`;
+        }).join('');
+
+        const rawInput = document.getElementById('enigmaInput').value.toUpperCase().replace(/[^A-Z]/g, '');
+        const outEl = document.getElementById('enigmaOutput');
+        if (!rawInput) {
+            outEl.textContent = 'type a message above';
+            outEl.className = 'result-value empty';
+            document.getElementById('enigmaCopyBtn').disabled = true;
+            document.getElementById('enigmaTableWrap').style.display = 'none';
+            return;
+        }
+
+        const positions = [...startPos];
+        let output = '';
+        const steps = [];
+
+        for (let i = 0; i < rawInput.length; i++) {
+            const willStep = new Array(n).fill(false);
+            willStep[n-1] = true;
+            for (let k = n-2; k >= 0; k--) {
+                if (positions[k+1] === NOTCHES[rotorKeys[k+1]]) willStep[k] = true;
+            }
+            for (let k = 1; k < n-1; k++) {
+                if (positions[k] === NOTCHES[rotorKeys[k]]) willStep[k] = true;
+            }
+            for (let k = 0; k < n; k++) {
+                if (willStep[k]) positions[k] = (positions[k] + 1) % 26;
+            }
+
+            let sig = rawInput[i].charCodeAt(0) - 65;
+            for (let k = n-1; k >= 0; k--) sig = rotorFwd(ROTORS[rotorKeys[k]], sig, positions[k], rings[k]);
+            sig = REFLECTOR.charCodeAt(sig) - 65;
+            for (let k = 0; k < n; k++)   sig = rotorBwd(ROTORS[rotorKeys[k]], sig, positions[k], rings[k]);
+
+            const out = ALP[sig];
+            steps.push({ n:i+1, positions:[...positions], input:rawInput[i], output:out });
+            output += out;
+        }
+
+        outEl.textContent = output.match(/.{1,5}/g).join(' ');
+        outEl.className = 'result-value';
+        document.getElementById('enigmaCopyBtn').disabled = false;
+
+        document.getElementById('enigmaTableBody').innerHTML = steps.map(s =>
+            `<tr><td>${s.n}</td><td>${s.positions.map(p=>ALP[p]).join(' ')}</td><td>${s.input}</td><td class="out-col">${s.output}</td></tr>`
+        ).join('');
+        document.getElementById('enigmaTableWrap').style.display = 'block';
+    }
+
+    // Initialisations
+    convertPH();
+    updateWorldClock();
+    tzUpdateDisplay(0);
+    enigmaRenderRows(false);
+    enigmaUpdate();
+    setInterval(() => {
+        tzUpdateDisplay(_tzCurrentOffset);
+        updateWorldClock();
+    }, 1000);
+</script>
+
+</body>
+</html>
+
+
+
+
+
+

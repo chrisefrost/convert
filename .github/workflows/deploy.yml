@@ -1,0 +1,37 @@
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy static site
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://convert.chrisefrost.cloud
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Deploy files
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.HOSTINGER_HOST }}
+          username: ${{ secrets.HOSTINGER_USERNAME }}
+          key: ${{ secrets.HOSTINGER_SSH_KEY }}
+          port: ${{ secrets.HOSTINGER_PORT || '22' }}
+          source: "."
+          target: ${{ secrets.HOSTINGER_TARGET_PATH }}
+          rm: true
+          strip_components: 0
+          exclude: ".git,.github,README.md,.gitignore"
