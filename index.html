@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chris's Converters</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <title>Converters | 1270101</title>
     <style>
         :root {
             --bg:          #eef6ff;
@@ -288,27 +287,38 @@
             .enigma-slot-label { display:none; }
             .enigma-cell { font-size: 0.55rem; padding: 0; }
         }
+        /* Shared terminal palette and scanlines from 1270101.xyz. */
+        :root {
+            --bg: #06080a; --surface: #0a0d11; --accent: #00ff66;
+            --accent-dim: rgba(0,255,102,.08); --text: #c9d1d9;
+            --text-muted: #a2adb8; --border: #1b242e; --result-bg: #040608;
+            --shadow: none; --font-mono: 'Courier New', Courier, 'Lucida Console', Monaco, monospace;
+        }
+        body { background: var(--bg); color: var(--text); font-family: var(--font-mono); line-height: 1.55; padding: 1.5rem 1rem; }
+        body::before { content: ''; position: fixed; inset: 0; z-index: 999; pointer-events: none; background: linear-gradient(rgba(18,16,16,0) 50%,rgba(0,0,0,.3) 50%),linear-gradient(90deg,rgba(255,0,0,.03),rgba(0,255,0,.01),rgba(0,0,255,.03)); background-size: 100% 3px,6px 100%; }
+        .app-container { min-height: 0; align-items: start; }
+        .tabs-header, .tab-content { background: var(--surface); border: 1px solid var(--border); border-radius: 0; box-shadow: none; height: auto; }
+        .tabs-header::after { display: none; }
+        .tabs-hero h1 { font-size: clamp(1.8rem,4vw,3rem); line-height: 1.15; letter-spacing: 0; color: var(--accent); text-shadow: 0 0 8px rgba(0,255,102,.3); }
+        .tabs-hero p { border-left: 2px solid #e52521; padding-left: .85rem; }
+        .tab-btn, input[type="number"], input[type="text"], textarea, select, .copy-btn, .enigma-reset-btn { font-family: var(--font-mono); background: var(--result-bg); color: var(--text); border-color: var(--border); border-radius: 0; }
+        .tab-btn:hover, .tab-btn.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); transform: none; }
+        .tab-content, .result-item, .plain-box, .enigma-rotor-slot, .enigma-rotor-display, .ph-table-wrap, .enigma-table-wrap, .world-clock, .tz-canvas-wrap, .times-cell, .shift-badge, .ohm-box { border-radius: 0; }
+        .result-value.empty { font-family: var(--font-mono); }
+        .copy-btn:hover:not(:disabled), .enigma-reset-btn:hover { background: var(--accent); color: var(--bg); }
+        @media (max-width: 680px) { .tabs-header, .tab-content { border-radius: 0; } }
+        @media (max-width: 520px) { body { padding-top: 1.5rem; } }
     </style>
 </head>
 <body>
-<nav class="top-nav">
-    <a href="https://chrisefrost.cloud/" class="nav-tile">Home</a>
-    <a href="https://chrisefrost.cloud/counters/rnli.html" class="nav-tile">RNLI</a>
-    <a href="https://chrisefrost.cloud/counters/mens-mental-health-crisis.html" class="nav-tile">Mental Health</a>
-    <a href="https://chrisefrost.cloud/counters/food.html" class="nav-tile">UK Food Disparity</a>
-    <a href="https://chrisefrost.cloud/counters/red-dot-white-dot.html" class="nav-tile">Life in Months</a>
-    <a href="/" class="nav-tile current">Converters</a>
-    <a href="https://chrisefrost.cloud/tools/mental-health-mind-map.html" class="nav-tile">Mind Map</a>
-    <a href="https://chrisefrost.cloud/tools/head-injury.html" class="nav-tile">HIA Assessment</a>
-</nav>
 
 <main class="shell">
 <div class="app-container">
 
     <div class="tabs-header">
         <div class="tabs-hero">
-            <h1>Chris Convertors</h1>
-            <p>Numbers, codes, science and a bunch of other things that my boys may find helpful.</p>
+            <h1>Converters_</h1>
+            <p>Numbers, codes, science and everyday tools.</p>
             <div class="tabs-title">Select Converter</div>
         </div>
         <div class="tab-grid">
