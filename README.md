@@ -1,22 +1,11 @@
 # Convert
 
-A fast, privacy-friendly collection of everyday converters and reference tools.
+Everyday converters and reference tools, hosted at https://convert.1270101.xyz/.
 
-The site is entirely static: open `index.html` directly for local use, or push to
-`main` to deploy it through GitHub Actions.
+Open `index.html` in a browser to run the site locally.
 
-## Deployment
-
-The workflow deploys the contents of this repository to Hostinger over SSH. Add
-these repository secrets before the first deployment:
-
-- `HOSTINGER_HOST` — SSH host name.
-- `HOSTINGER_USERNAME` — SSH user.
-- `HOSTINGER_SSH_KEY` — private SSH deployment key.
-- `HOSTINGER_TARGET_PATH` — document root for `convert.chrisefrost.cloud`.
-
-`HOSTINGER_PORT` is optional and defaults to `22`.
-
-After the first deploy, point the `convert.chrisefrost.cloud` DNS record at the
-Hostinger site and add the domain in Hostinger if it is not already attached.
-
+Pushes to `main` deploy via GitHub Actions and rsync over SSH, as with Bee.
+The workflow uses the `HOSTINGER_SSH_KEY` secret and repository variables
+`HOSTINGER_SSH_HOST`, `HOSTINGER_SSH_PORT`, `HOSTINGER_SSH_USER`, and
+`HOSTINGER_CONVERT_DEPLOY_PATH`. The destination must be the dedicated Convert
+document root: rsync removes files in that folder that are absent from the repo.

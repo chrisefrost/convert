@@ -1,37 +1,43 @@
-name: Deploy to Hostinger
+name: Deploy Convert to Hostinger
 
 on:
   push:
-    branches: [main]
-  workflow_dispatch:
+    branches:
+      - main
 
 permissions:
   contents: read
 
-concurrency:
-  group: deploy-production
-  cancel-in-progress: true
-
 jobs:
   deploy:
-    name: Deploy static site
     runs-on: ubuntu-latest
-    environment:
-      name: production
-      url: https://convert.chrisefrost.cloud
+
     steps:
-      - name: Check out repository
+      - name: Check out the site
         uses: actions/checkout@v4
 
-      - name: Deploy files
-        uses: appleboy/scp-action@v1
-        with:
-          host: ${{ secrets.HOSTINGER_HOST }}
-          username: ${{ secrets.HOSTINGER_USERNAME }}
-          key: ${{ secrets.HOSTINGER_SSH_KEY }}
-          port: ${{ secrets.HOSTINGER_PORT || '22' }}
-          source: "."
-          target: ${{ secrets.HOSTINGER_TARGET_PATH }}
-          rm: true
-          strip_components: 0
-          exclude: ".git,.github,README.md,.gitignore"
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          SSH_HOST: ${{ vars.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ vars.HOSTINGER_SSH_PORT }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p "$SSH_PORT" -t ed25519 "$SSH_HOST" > ~/.ssh/known_hosts
+          ssh-keygen -lf ~/.ssh/known_hosts | grep -F 'SHA256:O6vNjoH3K+PCuMxIsCm+fa6LrqyTHroz5tnUfVSsG7s'
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Deploy the static site
+        env:
+          SSH_HOST: ${{ vars.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ vars.HOSTINGER_SSH_PORT }}
+          SSH_USER: ${{ vars.HOSTINGER_SSH_USER }}
+          DEPLOY_PATH: ${{ vars.HOSTINGER_CONVERT_DEPLOY_PATH }}
+        run: |
+          rsync -az --delete \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            -e "ssh -p $SSH_PORT -o StrictHostKeyChecking=yes" \
+            ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
