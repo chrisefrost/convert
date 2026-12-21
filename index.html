@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Converters | 1270101</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg:          #eef6ff;
@@ -308,6 +311,27 @@
         .copy-btn:hover:not(:disabled), .enigma-reset-btn:hover { background: var(--accent); color: var(--bg); }
         @media (max-width: 680px) { .tabs-header, .tab-content { border-radius: 0; } }
         @media (max-width: 520px) { body { padding-top: 1.5rem; } }
+        /* Adapted from the current 1270101.xyz sandbox stylesheet. */
+        :root { --bg:#fafafa; --surface:#fff; --accent:#09090b; --accent-dim:#f4f4f5; --text:#09090b; --text-muted:#52525b; --border:#e4e4e7; --result-bg:#f4f4f5; --shadow:0 1px 2px rgba(9,9,11,.04); --font-sans:'Inter',-apple-system,BlinkMacSystemFont,sans-serif; --font-display:'Space Grotesk',sans-serif; --font-mono:'JetBrains Mono',monospace; }
+        body { background:var(--bg); color:var(--text); font-family:var(--font-sans); line-height:1.5; padding:2.5rem 1.5rem 4.5rem; -webkit-font-smoothing:antialiased; }
+        body::before { display:none; }
+        .shell { max-width:1080px; }
+        .app-container { gap:1.25rem; }
+        .tabs-header,.tab-content { background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow); }
+        .tabs-hero h1 { font-family:var(--font-display); font-size:clamp(1.85rem,3.2vw,2.35rem); line-height:1.12; letter-spacing:-.04em; color:var(--text); text-shadow:none; }
+        .tabs-hero p { border:0; padding:0; color:var(--text-muted); }
+        .tabs-title,.result-label,label { font-family:var(--font-mono); }
+        .tab-btn,input[type='number'],input[type='text'],textarea,select,.copy-btn,.enigma-reset-btn { font-family:var(--font-sans); background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:8px; }
+        .tab-btn:hover { background:var(--result-bg); border-color:#a1a1aa; color:var(--text); }
+        .tab-btn.active { background:#111113; border-color:#111113; color:#fafafa; }
+        input:focus,textarea:focus,select:focus { border-color:#71717a; box-shadow:0 0 0 3px rgba(9,9,11,.1); }
+        .result-item,.plain-box,.enigma-rotor-slot,.enigma-rotor-display,.ph-table-wrap,.enigma-table-wrap,.world-clock,.tz-canvas-wrap,.times-cell,.shift-badge,.ohm-box { border-radius:8px; }
+        .result-value { color:var(--ink,#09090b); font-family:var(--font-mono); }
+        .result-value.empty { font-family:var(--font-sans); color:#71717a; }
+        .tab-title { font-family:var(--font-display); }
+        .copy-btn:hover:not(:disabled),.enigma-reset-btn:hover { background:#111113; color:#fafafa; border-color:#111113; }
+        @media (max-width:680px) { .tabs-header,.tab-content { border-radius:12px; } }
+        @media (max-width:520px) { body { padding:1.5rem 1rem 3rem; } }
     </style>
 </head>
 <body>
@@ -317,7 +341,7 @@
 
     <div class="tabs-header">
         <div class="tabs-hero">
-            <h1>Converters_</h1>
+            <h1>Converters</h1>
             <p>Numbers, codes, science and everyday tools.</p>
             <div class="tabs-title">Select Converter</div>
         </div>
